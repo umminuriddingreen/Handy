@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { platform } from "@tauri-apps/plugin-os";
 import App from "./App";
+import LocalWritingWorkspace from "./components/LocalWritingWorkspace";
 import { installCompatShims } from "./lib/compat";
 import {
   applyTheme,
@@ -28,6 +29,10 @@ useModelStore.getState().initialize();
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <App />
+    {new URLSearchParams(window.location.search).has("writing") ? (
+      <LocalWritingWorkspace />
+    ) : (
+      <App />
+    )}
   </React.StrictMode>,
 );

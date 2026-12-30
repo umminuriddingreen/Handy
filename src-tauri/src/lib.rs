@@ -13,6 +13,7 @@ pub mod engine_supervisor;
 mod helpers;
 mod input;
 mod llm_client;
+mod local_writing;
 mod managers;
 mod memory;
 mod overlay;
@@ -283,6 +284,12 @@ fn initialize_core_logic(app_handle: &AppHandle) {
 
     let tray = tray_builder
         .on_menu_event(|app, event| match event.id.as_ref() {
+            "toggle_typing" => {
+                let status = local_writing::writing_status();
+                if let Err(error) = local_writing::set_autocorrect(app.clone(), !status.enabled) {
+                    log::warn!("Unable to toggle typing correction: {error}");
+                }
+            }
             "settings" => {
                 show_main_window(app);
             }
@@ -624,6 +631,8 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run(cli_args: CliArgs) {
+    // A personal fork must never replace itself with upstream release binaries.
+    std::env::set_var("HANDY_DISABLE_UPDATER", "1");
     // Avoid ggml-metal residency-set teardown assertions when a native engine
     // outlives the Tauri shutdown sequence (#1902). This must happen before
     // transcribe-cpp initializes its Metal device. Advanced users can restore
@@ -651,6 +660,14 @@ pub fn run(cli_args: CliArgs) {
 
     let specta_builder = Builder::<tauri::Wry>::new()
         .commands(collect_commands![
+            local_writing::writing_status,
+            local_writing::set_autocorrect,
+            local_writing::undo_autocorrect,
+            local_writing::check_writing,
+            local_writing::speak_text,
+            local_writing::stop_speaking,
+            local_writing::speech_voices,
+            local_writing::open_writing_accessibility,
             shortcut::change_binding,
             shortcut::reset_binding,
             shortcut::change_shortcut_activation_setting,
@@ -776,12 +793,14 @@ pub fn run(cli_args: CliArgs) {
         ]);
 
     #[cfg(debug_assertions)] // <- Only export on non-release builds
-    specta_builder
+    if let Err(error) = specta_builder
         .export(
             Typescript::default().bigint(BigIntExportBehavior::Number),
-            "../src/bindings.ts",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/../src/bindings.ts"),
         )
-        .expect("Failed to export typescript bindings");
+    {
+        log::warn!("Could not refresh development bindings: {error}");
+    }
 
     let invoke_handler = specta_builder.invoke_handler();
 
@@ -944,9 +963,9 @@ pub fn run(cli_args: CliArgs) {
             // Create main window programmatically so we can set data_directory
             // for portable mode (redirects WebView2 cache to portable Data dir)
             let mut win_builder =
-                tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::App("/".into()))
-                    .title("Handy")
-                    .inner_size(680.0, 570.0)
+                tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::App("/?writing".into()))
+                    .title("Handy Local")
+                    .inner_size(920.0, 700.0)
                     .min_inner_size(680.0, 570.0)
                     .resizable(true)
                     .maximizable(true)
@@ -985,6 +1004,7 @@ pub fn run(cli_args: CliArgs) {
             }
 
             let mut settings = get_settings(app.handle());
+            local_writing::start(app.handle().clone());
 
             // Apply the persisted appearance theme to the native title bar before
             // the window is shown, so it matches the in-app palette without a flash

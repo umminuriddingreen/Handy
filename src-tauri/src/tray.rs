@@ -510,6 +510,7 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
         None::<&str>,
     )?;
     let quit_i = MenuItem::with_id(app, "quit", &strings.quit, true, quit_accelerator)?;
+    let typing_i = MenuItem::with_id(app, "toggle_typing", "Pause / resume typing correction", true, None::<&str>)?;
     let separator = || PredefinedMenuItem::separator(app);
 
     let menu = if inputs.busy {
@@ -524,6 +525,7 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
                 &copy_last_transcript_i,
                 &separator()?,
                 &settings_i,
+                &typing_i,
                 &check_updates_i,
                 &separator()?,
                 &quit_i,
@@ -565,6 +567,7 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
                 &unload_model_i,
                 &separator()?,
                 &settings_i,
+                &typing_i,
                 &check_updates_i,
                 &separator()?,
                 &quit_i,

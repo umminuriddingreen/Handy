@@ -1,4 +1,26 @@
 {
+  "writing": {
+    "title": "Handy Local",
+    "subtitle": "Dictate, write, and listen. All processing stays on your Mac.",
+    "dictation": "Set up dictation and speech models",
+    "auto": "Automatic spelling correction",
+    "ready": "Accessibility is enabled. Corrections apply only in supported writable text fields.",
+    "permission": "Enable Handy Local in macOS Accessibility to correct typing in other apps.",
+    "pause": "Pause corrections",
+    "resume": "Resume corrections",
+    "settings": "Open Accessibility settings",
+    "shortcuts": "⌘⌥P pauses corrections. ⌘⌥⌫ undoes the last correction while you remain in the same field. Password fields, terminals, and code editors are skipped.",
+    "count": "Corrections this session: {{count}}",
+    "editor": "Writing and read aloud",
+    "placeholder": "Type or paste text to check grammar or read aloud…",
+    "noIssues": "No spelling or grammar issues found.",
+    "check": "Check grammar and spelling",
+    "checking": "Checking…",
+    "voice": "Default Mac voice",
+    "read": "Read aloud",
+    "stop": "Stop reading",
+    "remove": "Remove"
+  },
   "tray": {
     "settings": "Settings...",
     "checkUpdates": "Check for Updates...",

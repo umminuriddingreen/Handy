@@ -1,4 +1,5 @@
 import React from "react";
+import LocalWritingWorkspace from "./LocalWritingWorkspace";
 import { useTranslation } from "react-i18next";
 import { Cog, FlaskConical, History, Info, Sparkles, Cpu } from "lucide-react";
 import HandyTextLogo from "./icons/HandyTextLogo";
@@ -32,6 +33,12 @@ interface SectionConfig {
 }
 
 export const SECTIONS_CONFIG = {
+  writing: {
+    labelKey: "writing.title",
+    icon: Sparkles,
+    component: LocalWritingWorkspace,
+    enabled: () => true,
+  },
   general: {
     labelKey: "sidebar.general",
     icon: HandyHand,

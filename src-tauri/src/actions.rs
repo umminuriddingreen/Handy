@@ -119,6 +119,11 @@ fn should_use_streaming_overlay(style: OverlayStyle, is_streaming: bool) -> bool
 }
 
 async fn post_process_transcription(settings: &AppSettings, transcription: &str) -> Option<String> {
+    // This personal build keeps dictated text on the device. Harper suggestions
+    // are reviewed in the writing workspace instead of sent to an LLM provider.
+    if crate::local_writing::LOCAL_ONLY {
+        return None;
+    }
     if is_blank_transcription(transcription) {
         debug!("Post-processing skipped because the transcription is empty");
         return None;
